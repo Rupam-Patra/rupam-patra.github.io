@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rupam Patra — Coding Logic, Creating Stories</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Syne (Display), Inter (Body), JetBrains Mono (Accents) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#09090B',
+            surface: '#111114',
+            champagne: '#D4AF37',
+            sand: '#E8CC7A',
+            copper: '#E07A5F',
+            editorial: '#F4F1EA',
+            mutedText: '#A1A1AA',
+          },
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #09090B;
+      --surface: #111114;
+      --gold: #D4AF37;
+      --copper: #E07A5F;
+      --text: #F4F1EA;
+      --muted: #A1A1AA;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle editorial ambient glow */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px circle at 15% 10%, rgba(212, 175, 55, 0.085), transparent 60%),
+        radial-gradient(520px circle at 85% 25%, rgba(224, 122, 95, 0.075), transparent 60%),
+        radial-gradient(720px circle at 50% 90%, rgba(212, 175, 55, 0.055), transparent 65%);
+    }
+
+    /* Gold & Copper text gradient */
+    .text-gold-gradient {
+      background: linear-gradient(115deg, #F3DC8A 0%, #D4AF37 45%, #E07A5F 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Gold magnetic button */
+    .btn-gold {
+      background: linear-gradient(135deg, #E8CC7A 0%, #D4AF37 55%, #C6932E 100%);
+      color: #09090B;
+      box-shadow: 0 12px 35px -10px rgba(212, 175, 55, 0.45);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 18px 45px -10px rgba(212, 175, 55, 0.65);
+    }
+
+    /* Real-time 3D Perspective Tilt Cards */
+    .tilt-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.05) 0%, rgba(17, 17, 20, 0.93) 55%, rgba(17, 17, 20, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transform-style: preserve-3d;
+      transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+      will-change: transform;
+      overflow: hidden;
+    }
+    .tilt-card:hover {
+      border-color: rgba(212, 175, 55, 0.42);
+      box-shadow: 0 32px 70px -22px rgba(0, 0, 0, 0.85), 0 0 38px -12px rgba(212, 175, 55, 0.26);
+    }
+    .tilt-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(232, 204, 122, 0.22), rgba(224, 122, 95, 0.06) 40%, transparent 65%);
+      z-index: 1;
+    }
+    .tilt-card:hover .tilt-glare {
+      opacity: 1;
+    }
+    .depth-sm { transform: translateZ(22px); }
+    .depth-md { transform: translateZ(36px); }
+
+    /* Subtle floating 3D elevation for the arch portrait container */
+    @keyframes float3D {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .portrait-float-wrap {
+      animation: float3D 6s ease-in-out infinite;
+    }
+    .portrait-float-wrap:hover {
+      animation-play-state: paused;
+    }
+
+    /* Kinetic Marquee Ticker */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* Magnetic Button Wrapper */
+    .magnetic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Custom Desktop Gold Cursor Dot & Ring */
+    @media (pointer: fine) {
+      body, a, button, .tilt-card { cursor: none; }
+      #cursorDot, #cursorRing {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9999;
+        border-radius: 9999px;
+        transform: translate(-50%, -50%);
+      }
+      #cursorDot {
+        width: 6px;
+        height: 6px;
+        background: #D4AF37;
+      }
+      #cursorRing {
+        width: 34px;
+        height: 34px;
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      }
+      #cursorRing.hovered {
+        width: 52px;
+        height: 52px;
+        border-color: rgba(224, 122, 95, 0.8);
+        background: rgba(212, 175, 55, 0.08);
+      }
+    }
+    @media (pointer: coarse) {
+      #cursorDot, #cursorRing { display: none; }
+    }
+
+    /* Toast Notification */
+    #toast {
+      transform: translate(-50%, 120%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="font-sans selection:bg-champagne/30 selection:text-editorial">
+  <!-- Ambient Background Glow -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Custom Desktop Cursor -->
+  <div id="cursorDot" aria-hidden="true"></div>
+  <div id="cursorRing" aria-hidden="true"></div>
+
+  <!-- ==================== 1. HEADER / NAVBAR ==================== -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-white/[0.06] bg-charcoal/75 backdrop-blur-xl">
+    <nav class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Name -->
+      <a href="#top" class="font-display font-extrabold text-lg sm:text-xl tracking-[0.06em] uppercase text-editorial hover:text-sand transition-colors">
+        RUPAM <span class="text-champagne">PATRA</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <div class="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-[0.18em] text-mutedText">
+        <a href="#about" class="hover:text-sand transition-colors">About</a>
+        <a href="#skills" class="hover:text-sand transition-colors">Skills</a>
+        <a href="#work" class="hover:text-sand transition-colors">Work</a>
+        <a href="#education" class="hover:text-sand transition-colors">Education</a>
+        <a href="#contact" class="px-4 py-2 rounded-full border border-champagne/35 text-sand hover:bg-champagne/10 transition-colors">Contact</a>
+      </div>
+
+      <!-- Mobile Hamburger Button -->
+      <button id="menuBtn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl border border-white/10 bg-surface/80 text-editorial hover:border-champagne/40 transition-colors">
+        <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-white/[0.06] bg-charcoal/95 backdrop-blur-2xl px-5 py-5 space-y-3 text-sm font-mono uppercase tracking-[0.16em] text-mutedText">
+      <a href="#about" class="block py-2 hover:text-sand transition-colors">About</a>
+      <a href="#skills" class="block py-2 hover:text-sand transition-colors">Skills</a>
+      <a href="#work" class="block py-2 hover:text-sand transition-colors">Work</a>
+      <a href="#education" class="block py-2 hover:text-sand transition-colors">Education</a>
+      <a href="#contact" class="block py-2 text-sand">Contact</a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="relative min-h-screen flex items-center pt-28 pb-20 sm:pt-32 sm:pb-24 overflow-hidden">
+      <!-- Interactive 3D Wireframe Geometric Canvas -->
+      <canvas id="heroCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
+
+      <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <!-- Left Column: Editorial Headline & CTAs (NO Branch, NO CGPA, NO NSS) -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <!-- Pulsing Emerald Green Dot Live Badge -->
+            <div class="reveal inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-emerald-500/35 bg-surface/80 backdrop-blur-md mb-6 shadow-[0_0_25px_-8px_rgba(16,185,129,0.45)]">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#10B981] shadow-[0_0_10px_#10B981]"></span>
+              </span>
+              <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-sand">OPEN FOR COLLABS</span>
+            </div>
+
+            <h1 class="reveal font-display font-extrabold uppercase tracking-[-0.03em] leading-[0.95] text-[2.6rem] sm:text-6xl xl:text-[4.8rem] text-editorial mb-6">
+              CODING LOGIC,<br />
+              <span class="text-gold-gradient">CREATING STORIES.</span>
+            </h1>
+
+            <p class="reveal reveal-delay-1 text-base sm:text-lg text-mutedText max-w-xl mx-auto lg:mx-0 leading-relaxed mb-9 font-light">
+              Rupam Patra &mdash; Student at <span class="text-editorial font-medium">NIT Rourkela (2026–2030 Batch)</span>
+            </p>
+
+            <!-- Primary CTA Button: Instagram First (51K+ Followers) -->
+            <div class="reveal reveal-delay-2 flex flex-col items-center lg:items-start gap-4">
+              <a href="https://www.instagram.com/rupam.nit/" target="_blank" rel="noopener noreferrer"
+                class="magnetic-btn btn-gold px-8 py-4 rounded-full font-display font-bold text-xs sm:text-sm tracking-[0.12em] uppercase gap-3">
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                <span>Watch on Instagram &rarr;</span>
+                <span class="font-mono text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-charcoal/85 text-sand">51K+ Followers</span>
+              </a>
+
+              <!-- Secondary Links Directly Below -->
+              <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-3 px-4 py-2 rounded-full border border-white/10 bg-surface/70 backdrop-blur-md text-xs font-mono text-mutedText">
+                <a href="https://www.linkedin.com/in/rupam-patra95/" target="_blank" rel="noopener noreferrer" class="hover:text-sand transition-colors">
+                  LinkedIn <span class="text-champagne">(3.58K+)</span>
+                </a>
+                <span class="text-white/20">&bull;</span>
+                <a href="https://www.youtube.com/@Rupam_nit" target="_blank" rel="noopener noreferrer" class="hover:text-copper transition-colors">
+                  YouTube <span class="text-copper">(@Rupam_nit)</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: 3D Arch-Framed Portrait Card -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="portrait-float-wrap">
+              <div class="tilt-card reveal reveal-delay-2 relative w-72 sm:w-80 md:w-[22rem] p-3 rounded-t-full rounded-b-[2rem] border border-champagne/45 bg-gradient-to-b from-champagne/20 via-surface/90 to-copper/15 shadow-[0_38px_90px_-18px_rgba(212,175,55,0.34),0_20px_50px_-15px_rgba(0,0,0,0.9)]">
+                <div class="tilt-glare rounded-t-full rounded-b-[1.7rem]"></div>
+                <div class="relative z-10 depth-md overflow-hidden rounded-t-full rounded-b-[1.5rem] aspect-[4/5] bg-charcoal border border-white/10">
+                  <img
+                    id="profile-photo"
+                    src="IMG_0259 Copy_2.JPG"
+                    alt="Rupam Patra"
+                    onerror="this.onerror=null;this.src='https://placehold.co/640x800/111114/D4AF37?text=Rupam+Patra';"
+                    class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
+                  />
+                  <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-charcoal/90 via-charcoal/30 to-transparent"></div>
+                  <div class="absolute bottom-3.5 left-4 right-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-sand">
+                    <span>@rupam.nit</span>
+                    <span class="text-editorial/90">NIT Rourkela</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KINETIC MARQUEE TICKER ==================== -->
+    <div class="relative z-10 border-y border-white/[0.07] bg-surface/65 backdrop-blur-md py-4 overflow-hidden select-none">
+      <div class="marquee-track font-mono text-xs sm:text-sm tracking-[0.22em] uppercase text-sand/90">
+        <span class="px-6">C++ &bull; DSA &bull; COMPETITIVE PROGRAMMING &bull; 4K VIDEO EDITING &bull; CONTENT CREATION &bull; JEE/NEET EDUCATOR &bull; AI / ML &bull; AUTOCAD &bull;</span>
+        <span class="px-6">C++ &bull; DSA &bull; COMPETITIVE PROGRAMMING &bull; 4K VIDEO EDITING &bull; CONTENT CREATION &bull; JEE/NEET EDUCATOR &bull; AI / ML &bull; AUTOCAD &bull;</span>
+        <span class="px-6">C++ &bull; DSA &bull; COMPETITIVE PROGRAMMING &bull; 4K VIDEO EDITING &bull; CONTENT CREATION &bull; JEE/NEET EDUCATOR &bull; AI / ML &bull; AUTOCAD &bull;</span>
+        <span class="px-6">C++ &bull; DSA &bull; COMPETITIVE PROGRAMMING &bull; 4K VIDEO EDITING &bull; CONTENT CREATION &bull; JEE/NEET EDUCATOR &bull; AI / ML &bull; AUTOCAD &bull;</span>
+      </div>
+    </div>
+
+    <!-- ==================== 3. ABOUT & STATS SECTION ==================== -->
+    <section id="about" class="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-28">
+      <div class="reveal mb-12">
+        <p class="font-mono text-xs tracking-[0.22em] uppercase text-copper mb-3">01 / Story</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-editorial tracking-tight">
+          About &amp; <span class="text-gold-gradient">Audience</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Editorial Bio -->
+        <div class="tilt-card reveal lg:col-span-7 rounded-[2rem] p-8 sm:p-10 flex items-center">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-sm">
+            <p class="text-editorial/90 text-base sm:text-lg leading-relaxed font-light">
+              Rupam Patra is a B.Tech student at <span class="text-sand font-medium">NIT Rourkela (2026–2030 Batch)</span>, an aspiring software engineer focusing on <span class="text-editorial font-medium">C++ and Data Structures &amp; Algorithms (DSA)</span>, and a digital content creator (<span class="text-sand font-medium">@rupam.nit</span>). He started his journey sharing educational Physics content for JEE and NEET aspirants and now creates engaging campus vlogs, reels, and cultural stories.
+            </p>
+          </div>
+        </div>
+
+        <!-- Audience Stats Card -->
+        <div class="tilt-card reveal reveal-delay-1 lg:col-span-5 rounded-[2rem] p-8 sm:p-10 flex flex-col justify-between">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md">
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-copper">Combined Community</span>
+            <div class="font-display font-extrabold text-5xl sm:text-6xl text-gold-gradient mt-3 mb-2">
+              54.9K+
+            </div>
+            <p class="font-display font-bold text-lg text-editorial">Total Followers</p>
+          </div>
+          <div class="relative z-10 depth-sm mt-7 pt-6 border-t border-white/10 flex flex-wrap gap-3 font-mono text-xs">
+            <span class="px-3.5 py-1.5 rounded-full bg-champagne/10 border border-champagne/30 text-sand">51.3K+ Instagram</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-editorial">3.58K+ LinkedIn</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SKILLS & EXPERTISE ==================== -->
+    <section id="skills" class="max-w-6xl mx-auto px-5 sm:px-8 pb-24 sm:pb-28">
+      <div class="reveal mb-12">
+        <p class="font-mono text-xs tracking-[0.22em] uppercase text-copper mb-3">02 / Expertise</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-editorial tracking-tight">
+          Skills &amp; <span class="text-gold-gradient">Disciplines</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <!-- Card 1: Content Creation & Vlogging -->
+        <article class="tilt-card reveal md:col-span-7 rounded-[2rem] p-8 sm:p-9 flex flex-col justify-between">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md">
+            <div class="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-sand px-3 py-1 rounded-full bg-champagne/15 border border-champagne/30 mb-5">
+              <span>51K+ Followers on Instagram</span>
+            </div>
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-editorial mb-3">Content Creation &amp; Vlogging</h3>
+            <p class="text-mutedText text-sm sm:text-base leading-relaxed">
+              Campus vlogging, reels, storytelling, and educational content crafted for <span class="text-sand">@rupam.nit</span> on Instagram and <span class="text-copper">@Rupam_nit</span> on YouTube using 4K editing workflows.
+            </p>
+          </div>
+          <div class="relative z-10 depth-sm mt-7 flex flex-wrap gap-2 font-mono text-[11px]">
+            <span class="px-3 py-1 rounded-full bg-champagne/10 border border-champagne/30 text-sand">Instagram (@rupam.nit)</span>
+            <span class="px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-editorial">YouTube (@Rupam_nit)</span>
+            <span class="px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-mutedText">4K Video Editing (CapCut)</span>
+            <span class="px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-mutedText">JEE/NEET Educator</span>
+          </div>
+        </article>
+
+        <!-- Card 2: Programming & DSA -->
+        <article class="tilt-card reveal reveal-delay-1 md:col-span-5 rounded-[2rem] p-8 sm:p-9 flex flex-col justify-between">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md">
+            <div class="w-11 h-11 rounded-2xl bg-champagne/15 border border-champagne/30 flex items-center justify-center text-champagne mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-2xl text-editorial mb-3">Programming &amp; DSA</h3>
+            <p class="text-mutedText text-sm sm:text-base leading-relaxed">
+              Problem-solving in <span class="text-editorial font-medium">C &amp; C++</span>, Data Structures &amp; Algorithms, and Competitive Programming across LeetCode, Codeforces, and CodeChef.
+            </p>
+          </div>
+          <!-- Subtle Secondary Tags: AutoCAD & AI / ML -->
+          <div class="relative z-10 depth-sm mt-7 pt-5 border-t border-white/[0.08] flex flex-wrap items-center gap-2 font-mono text-[10px] text-mutedText">
+            <span class="uppercase tracking-[0.14em] text-mutedText/70 mr-1">Also exploring:</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/10">AutoCAD</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/10">AI / ML</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 5. FEATURED WORK / PROFILES GRID ==================== -->
+    <section id="work" class="max-w-6xl mx-auto px-5 sm:px-8 pb-24 sm:pb-28">
+      <div class="reveal mb-12">
+        <p class="font-mono text-xs tracking-[0.22em] uppercase text-copper mb-3">03 / Profiles</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-editorial tracking-tight">
+          Featured Work &amp; <span class="text-gold-gradient">Links</span>
+        </h2>
+      </div>
+
+      <!-- Strictly ordered: Instagram > LinkedIn > YouTube > GitHub > LeetCode > Codeforces -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- 1. Instagram -->
+        <a href="https://www.instagram.com/rupam.nit/" target="_blank" rel="noopener noreferrer"
+          class="tilt-card reveal rounded-[1.75rem] p-6 border-champagne/35 flex flex-col justify-between group">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md flex items-start justify-between mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-champagne/15 border border-champagne/35 flex items-center justify-center text-champagne">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-champagne/15 text-sand">51.3K+</span>
+          </div>
+          <div class="relative z-10 depth-sm">
+            <h3 class="font-display font-bold text-xl text-editorial group-hover:text-sand transition-colors">Instagram</h3>
+            <p class="font-mono text-xs text-mutedText mt-1">@rupam.nit &rarr;</p>
+          </div>
+        </a>
+
+        <!-- 2. LinkedIn -->
+        <a href="https://www.linkedin.com/in/rupam-patra95/" target="_blank" rel="noopener noreferrer"
+          class="tilt-card reveal reveal-delay-1 rounded-[1.75rem] p-6 flex flex-col justify-between group">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md flex items-start justify-between mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-editorial">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/[0.04] text-mutedText">3.58K+</span>
+          </div>
+          <div class="relative z-10 depth-sm">
+            <h3 class="font-display font-bold text-xl text-editorial group-hover:text-sand transition-colors">LinkedIn</h3>
+            <p class="font-mono text-xs text-mutedText mt-1">rupam-patra95 &rarr;</p>
+          </div>
+        </a>
+
+        <!-- 3. YouTube -->
+        <a href="https://www.youtube.com/@Rupam_nit" target="_blank" rel="noopener noreferrer"
+          class="tilt-card reveal reveal-delay-2 rounded-[1.75rem] p-6 flex flex-col justify-between group">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md flex items-start justify-between mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-copper/15 border border-copper/30 flex items-center justify-center text-copper">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/[0.04] text-copper">Vlogs</span>
+          </div>
+          <div class="relative z-10 depth-sm">
+            <h3 class="font-display font-bold text-xl text-editorial group-hover:text-copper transition-colors">YouTube</h3>
+            <p class="font-mono text-xs text-mutedText mt-1">@Rupam_nit &rarr;</p>
+          </div>
+        </a>
+
+        <!-- 4. GitHub -->
+        <a href="https://github.com/Rupam-Patra" target="_blank" rel="noopener noreferrer"
+          class="tilt-card reveal rounded-[1.75rem] p-6 flex flex-col justify-between group">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md flex items-start justify-between mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-editorial">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.373 0 12c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.298 24 12c0-6.627-5.373-12-12-12z"/>
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/[0.04] text-mutedText">Code</span>
+          </div>
+          <div class="relative z-10 depth-sm">
+            <h3 class="font-display font-bold text-xl text-editorial group-hover:text-sand transition-colors">GitHub</h3>
+            <p class="font-mono text-xs text-mutedText mt-1">Rupam-Patra &rarr;</p>
+          </div>
+        </a>
+
+        <!-- 5. LeetCode -->
+        <a href="https://leetcode.com/u/rupampatra/" target="_blank" rel="noopener noreferrer"
+          class="tilt-card reveal reveal-delay-1 rounded-[1.75rem] p-6 flex flex-col justify-between group">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md flex items-start justify-between mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-champagne/10 border border-champagne/25 flex items-center justify-center text-sand">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/[0.04] text-mutedText">DSA</span>
+          </div>
+          <div class="relative z-10 depth-sm">
+            <h3 class="font-display font-bold text-xl text-editorial group-hover:text-sand transition-colors">LeetCode</h3>
+            <p class="font-mono text-xs text-mutedText mt-1">rupampatra &rarr;</p>
+          </div>
+        </a>
+
+        <!-- 6. Codeforces -->
+        <a href="https://codeforces.com/profile/rupampatra95" target="_blank" rel="noopener noreferrer"
+          class="tilt-card reveal reveal-delay-2 rounded-[1.75rem] p-6 flex flex-col justify-between group">
+          <div class="tilt-glare"></div>
+          <div class="relative z-10 depth-md flex items-start justify-between mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-copper/10 border border-copper/25 flex items-center justify-center text-copper">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 rounded-full bg-white/[0.04] text-mutedText">CP</span>
+          </div>
+          <div class="relative z-10 depth-sm">
+            <h3 class="font-display font-bold text-xl text-editorial group-hover:text-copper transition-colors">Codeforces</h3>
+            <p class="font-mono text-xs text-mutedText mt-1">rupampatra95 &rarr;</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 6. EDUCATION TIMELINE ==================== -->
+    <section id="education" class="max-w-6xl mx-auto px-5 sm:px-8 pb-24 sm:pb-32">
+      <div class="reveal mb-10">
+        <p class="font-mono text-xs tracking-[0.22em] uppercase text-copper mb-3">04 / Academics</p>
+        <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-editorial tracking-tight">
+          Education <span class="text-gold-gradient">Timeline</span>
+        </h2>
+      </div>
+
+      <div class="tilt-card reveal rounded-[2rem] p-8 sm:p-10 max-w-4xl">
+        <div class="tilt-glare"></div>
+        <div class="relative z-10 depth-sm space-y-6">
+          <!-- NIT Rourkela -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-xl sm:text-2xl text-editorial">
+                National Institute of Technology (NIT) Rourkela
+              </h3>
+              <p class="text-mutedText text-sm sm:text-base mt-1.5 flex flex-wrap items-center gap-2.5">
+                <span>B.Tech (2026–2030 Batch)</span>
+                <span class="inline-flex items-center font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-champagne/25 text-sand">
+                  CGPA: 9.47 (1st Sem)
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div class="h-px w-full bg-white/[0.08]"></div>
+
+          <!-- Contai High School -->
+          <div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-editorial">
+              Contai High School
+            </h3>
+            <p class="text-mutedText text-sm sm:text-base mt-1">
+              Higher Secondary &amp; Secondary Education
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal mt-6 max-w-4xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 rounded-2xl border border-white/[0.06] bg-surface/50 text-xs font-mono text-mutedText">
+        <div>
+          <span class="text-sand uppercase tracking-[0.14em] mr-2">Languages:</span>
+          <span>Bengali, English, Hindi, Odia</span>
+        </div>
+        <div>
+          <span class="text-copper uppercase tracking-[0.14em] mr-2">Interests:</span>
+          <span>Coding, Video Editing &amp; Content Creation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. CONTACT & COLLABORATIONS FOOTER ==================== -->
+    <footer id="contact" class="border-t border-white/[0.07] bg-surface/40">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-24 text-center">
+        <p class="reveal font-mono text-xs tracking-[0.22em] uppercase text-copper mb-4">05 / Contact</p>
+        <h2 class="reveal font-display font-extrabold text-3xl sm:text-5xl text-editorial tracking-tight mb-8">
+          Let's Build &amp; <span class="text-gold-gradient">Create Together.</span>
+        </h2>
+
+        <!-- Open for Brand & Creator Collaborations Callout -->
+        <div class="reveal max-w-2xl mx-auto mb-10">
+          <div class="tilt-card rounded-[2rem] p-7 sm:p-9 border border-champagne/30">
+            <div class="tilt-glare"></div>
+            <div class="relative z-10 depth-sm">
+              <div class="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-sand px-3 py-1 rounded-full bg-champagne/10 border border-emerald-500/30 mb-4">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-[#10B981] shadow-[0_0_8px_#10B981]"></span>
+                </span>
+                <span>Open for Brand &amp; Creator Collaborations</span>
+              </div>
+              <p class="text-mutedText text-sm sm:text-base leading-relaxed mb-6">
+                Available for sponsored reels, campus features, tech &amp; education partnerships, and creative collaborations with a <span class="text-editorial font-medium">54.9K+ audience</span>.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="https://www.instagram.com/rupam.nit/" target="_blank" rel="noopener noreferrer"
+                  class="magnetic-btn btn-gold px-6 py-3 rounded-full font-display font-bold text-xs tracking-[0.12em] uppercase">
+                  Instagram DM &rarr;
+                </a>
+                <a href="mailto:rupam.manager@yahoo.com"
+                  class="magnetic-btn px-6 py-3 rounded-full border border-white/15 bg-white/[0.04] hover:border-champagne/50 font-display font-bold text-xs tracking-[0.12em] uppercase text-editorial transition-colors">
+                  Email Me
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- One-Click Copy Email Button -->
+        <div class="reveal mb-12">
+          <button id="copyEmailBtn" type="button"
+            class="magnetic-btn btn-gold px-7 py-4 rounded-full font-mono text-xs sm:text-sm font-semibold gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>rupam.manager@yahoo.com</span>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-charcoal/85 text-sand">Copy</span>
+          </button>
+        </div>
+
+        <!-- Exact Ordered Social Links: Instagram > LinkedIn > YouTube > GitHub > LeetCode > Codeforces -->
+        <div class="reveal flex flex-wrap items-center justify-center gap-3 mb-14">
+          <a href="https://www.instagram.com/rupam.nit/" target="_blank" rel="noopener noreferrer"
+            class="magnetic-btn px-5 py-2.5 rounded-full border border-champagne/40 bg-champagne/10 hover:border-champagne text-xs sm:text-sm font-medium text-sand transition-colors">
+            Instagram
+          </a>
+          <a href="https://www.linkedin.com/in/rupam-patra95/" target="_blank" rel="noopener noreferrer"
+            class="magnetic-btn px-5 py-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:border-champagne/50 text-xs sm:text-sm text-editorial transition-colors">
+            LinkedIn
+          </a>
+          <a href="https://www.youtube.com/@Rupam_nit" target="_blank" rel="noopener noreferrer"
+            class="magnetic-btn px-5 py-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:border-copper/60 text-xs sm:text-sm text-editorial transition-colors">
+            YouTube
+          </a>
+          <a href="https://github.com/Rupam-Patra" target="_blank" rel="noopener noreferrer"
+            class="magnetic-btn px-5 py-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:border-white/30 text-xs sm:text-sm text-editorial transition-colors">
+            GitHub
+          </a>
+          <a href="https://leetcode.com/u/rupampatra/" target="_blank" rel="noopener noreferrer"
+            class="magnetic-btn px-5 py-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:border-sand/50 text-xs sm:text-sm text-editorial transition-colors">
+            LeetCode
+          </a>
+          <a href="https://codeforces.com/profile/rupampatra95" target="_blank" rel="noopener noreferrer"
+            class="magnetic-btn px-5 py-2.5 rounded-full border border-white/10 bg-white/[0.04] hover:border-copper/50 text-xs sm:text-sm text-editorial transition-colors">
+            Codeforces
+          </a>
+        </div>
+
+        <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-mutedText/70">
+          &copy; <span id="year">2026</span> Rupam Patra &bull; Crafted with clarity
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Copy-to-Clipboard Toast Notification -->
+  <div id="toast" class="fixed bottom-7 left-1/2 z-50 px-5 py-3 rounded-full border border-champagne/40 bg-surface/95 backdrop-blur-xl text-sand font-mono text-xs tracking-wide shadow-2xl pointer-events-none">
+    Email copied: rupam.manager@yahoo.com
+  </div>
+
+  <!-- ==================== INTERACTIVE 3D & MOTION SCRIPTS ==================== -->
+  <script>
+    (function () {
+      // Dynamic footer year
+      const yearEl = document.getElementById('year');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Mobile menu toggle
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const iconOpen = document.getElementById('menuIconOpen');
+      const iconClose = document.getElementById('menuIconClose');
+
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', () => {
+          const isHidden = mobileMenu.classList.toggle('hidden');
+          iconOpen.classList.toggle('hidden', !isHidden);
+          iconClose.classList.toggle('hidden', isHidden);
+        });
+        mobileMenu.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+          });
+        });
+      }
+
+      // One-click copy email using document.execCommand('copy')
+      const copyBtn = document.getElementById('copyEmailBtn');
+      const toast = document.getElementById('toast');
+      let toastTimer;
+
+      if (copyBtn && toast) {
+        copyBtn.addEventListener('click', () => {
+          const email = 'rupam.manager@yahoo.com';
+          const tempInput = document.createElement('textarea');
+          tempInput.value = email;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+          } catch (err) {
+            // Silent fallback
+          }
+          document.body.removeChild(tempInput);
+
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        });
+      }
+
+      // Scroll Reveal Observer
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => revealObserver.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+
+      // Real-time 3D Perspective Tilt Cards with Glare & Subtle Lift
+      const tiltCards = document.querySelectorAll('.tilt-card');
+      tiltCards.forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y - rect.height / 2) / rect.height) * -12;
+          const ry = ((x - rect.width / 2) / rect.width) * 12;
+
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-5px)`;
+          card.style.setProperty('--gx', `${(x / rect.width) * 100}%`);
+          card.style.setProperty('--gy', `${(y / rect.height) * 100}%`);
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+
+      // Magnetic Button Hover Effect
+      const magneticBtns = document.querySelectorAll('.magnetic-btn');
+      magneticBtns.forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.2;
+          const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.2;
+          btn.style.transform = `translate(${dx}px, ${dy - 2}px) scale(1.02)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = 'translate(0px, 0px) scale(1)';
+        });
+      });
+
+      // Custom Desktop Gold Cursor Dot & Ring
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      if (window.matchMedia('(pointer: fine)').matches && dot && ring) {
+        let mx = window.innerWidth / 2;
+        let my = window.innerHeight / 2;
+        let rx = mx;
+        let ry = my;
+
+        window.addEventListener('mousemove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          dot.style.left = `${mx}px`;
+          dot.style.top = `${my}px`;
+        });
+
+        const loopCursor = () => {
+          rx += (mx - rx) * 0.16;
+          ry += (my - ry) * 0.16;
+          ring.style.left = `${rx}px`;
+          ring.style.top = `${ry}px`;
+          requestAnimationFrame(loopCursor);
+        };
+        loopCursor();
+
+        document.querySelectorAll('a, button, .tilt-card').forEach((el) => {
+          el.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+          el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+        });
+      }
+
+      // Interactive 3D Wireframe Geometric Canvas behind Hero
+      const canvas = document.getElementById('heroCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        let targetRotX = 0.25;
+        let targetRotY = 0;
+        let rotX = 0.25;
+        let rotY = 0;
+
+        const resize = () => {
+          width = canvas.width = canvas.parentElement.offsetWidth;
+          height = canvas.height = canvas.parentElement.offsetHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        window.addEventListener('mousemove', (e) => {
+          targetRotY = ((e.clientX / window.innerWidth) - 0.5) * 1.1;
+          targetRotX = ((e.clientY / window.innerHeight) - 0.5) * 0.8;
+        });
+
+        const project = (x, y, z, fov, cx, cy) => {
+          const scale = fov / (fov + z);
+          return { x: cx + x * scale, y: cy + y * scale, scale };
+        };
+
+        const rotate3D = (x, y, z, ax, ay) => {
+          const cosY = Math.cos(ay), sinY = Math.sin(ay);
+          const x1 = x * cosY - z * sinY;
+          const z1 = x * sinY + z * cosY;
+          const cosX = Math.cos(ax), sinX = Math.sin(ax);
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = y * sinX + z1 * cosX;
+          return { x: x1, y: y2, z: z2 };
+        };
+
+        const drawRing = (radius, tiltOffset, color, cx, cy, time) => {
+          const steps = 64;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i / steps) * Math.PI * 2;
+            const px = Math.cos(theta) * radius;
+            const py = Math.sin(theta) * radius * 0.36;
+            const pz = Math.sin(theta) * radius * 0.92;
+            const r = rotate3D(px, py, pz, rotX + tiltOffset, rotY + time * 0.18);
+            const p = project(r.x, r.y, r.z, 700, cx, cy);
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        };
+
+        let t = 0;
+        const animate = () => {
+          t += 0.012;
+          rotX += (targetRotX - rotX) * 0.04;
+          rotY += (targetRotY - rotY) * 0.04;
+
+          ctx.clearRect(0, 0, width, height);
+          const cx = width > 1024 ? width * 0.7 : width * 0.5;
+          const cy = height * 0.5;
+          const baseR = Math.min(width, height) * 0.36;
+
+          drawRing(baseR, 0.35, 'rgba(212, 175, 55, 0.18)', cx, cy, t);
+          drawRing(baseR * 1.24, -0.5, 'rgba(224, 122, 95, 0.14)', cx, cy, -t * 0.8);
+          drawRing(baseR * 0.78, 1.05, 'rgba(232, 204, 122, 0.13)', cx, cy, t * 1.25);
+
+          requestAnimationFrame(animate);
+        };
+        animate();
+      }
+    })();
+  </script>
+</body>
+</html>
